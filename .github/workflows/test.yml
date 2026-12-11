@@ -1,0 +1,79 @@
+# Each shared action runs here, on the commit under test, on the runners the LumiLang repositories use.
+name: test
+on:
+  push: {branches: [main]}
+  pull_request:
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actions:
+    runs-on: [self-hosted, lumilang]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Every workflow and action file parses
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet --disable-pip-version-check --user pyyaml
+          python3 - <<'PY'
+          import glob, yaml
+          files = glob.glob(".github/workflows/*.yml") + glob.glob("actions/*/action.yml")
+          for name in files:
+              yaml.safe_load(open(name))
+          print(len(files), "files parse")
+          PY
+
+      - name: red-run-report opens, comments on and quotes as it claims
+        run: python3 actions/red-run-report/test_red_run_report.py
+      - name: red-run-report writes the issue it would file
+        env:
+          NEEDS_JSON: '{"actions": {"result": "failure"}}'
+        run: python3 actions/red-run-report/red_run_report.py --dry-run | grep -q '^The test workflow did not succeed \[ci-red-test\]$'
+
+      - name: A superproject that pins a submodule
+        run: |
+          rm -rf superproject-test && git init -q superproject-test && cd superproject-test
+          git submodule add -q https://github.com/${{ github.repository }}.git pinned
+          git -c user.name=test -c user.email=test@example.invalid commit -qm pin
+          echo "PINNED=$(git -C pinned rev-parse HEAD)" >> "$GITHUB_ENV"
+          rm -rf pinned .git/modules/pinned
+      - uses: ./actions/submodules
+        with:
+          token: ${{ github.token }}
+          path: superproject-test
+          depth: '1'
+          recursive: 'false'
+      - name: submodules checked out the pinned commit
+        run: test "$(git -C superproject-test/pinned rev-parse HEAD)" = "$PINNED"
+      - name: submodules refuses an empty token
+        id: empty
+        continue-on-error: true
+        uses: ./actions/submodules
+        with:
+          token: ''
+          path: superproject-test
+      - name: The empty token failed the step
+        run: test "${{ steps.empty.outcome }}" = failure
+
+      - uses: ./actions/pyenv
+        with:
+          python-version: '3.12'
+          packages: pyyaml==6.0.2
+          cache-dir: ${{ runner.temp }}/pyenv-test
+      - name: pyenv put its venv first on PATH
+        run: python -c 'import sys, yaml; assert "pyenv-test" in sys.prefix, sys.prefix; print(sys.version)'
+
+      - name: A package with a lock file
+        run: |
+          mkdir -p "$RUNNER_TEMP/package" && cd "$RUNNER_TEMP/package"
+          echo '{"name": "probe", "version": "1.0.0", "lockfileVersion": 3, "requires": true, "packages": {"": {"name": "probe", "version": "1.0.0"}}}' > package-lock.json
+          echo '{"name": "probe", "version": "1.0.0"}' > package.json
+      - uses: ./actions/node
+        with:
+          node-version: '22'
+          install: ${{ runner.temp }}/package
+      - name: node set up Node 22 and installed the package
+        run: node --version | grep -q '^v22\.'

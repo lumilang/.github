@@ -1,0 +1,21 @@
+# Node for a job, and the packages of each directory its lock file pins.
+name: node
+description: Set up Node and run npm ci in the directories the caller names.
+inputs:
+  node-version:
+    description: The Node version spec actions/setup-node resolves, such as "22".
+    default: '22'
+  install:
+    description: Space-separated directories to run `npm ci` in, in that order; empty installs nothing.
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: ${{ inputs.node-version }}
+    - if: inputs.install != ''
+      shell: bash
+      env:
+        INSTALL: ${{ inputs.install }}
+      run: for directory in $INSTALL; do npm ci --prefix "$directory"; done

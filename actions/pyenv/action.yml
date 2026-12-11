@@ -1,0 +1,74 @@
+# Python for a job: one interpreter and venv per requirement set, shared by the jobs of a runner node.
+name: pyenv
+description: >-
+  A Python interpreter and venv per exact requirement set, built once a node and ISO week under /arc-cache and shared by
+  later jobs there; the week in the key keeps unpinned requirements on new releases.
+inputs:
+  python-version:
+    description: The Python version spec actions/setup-python resolves on a miss, such as "3.14".
+    required: true
+  packages:
+    description: The pip install arguments, as one line.
+    default: ""
+  requirements:
+    description: A requirements file to install, part of the key by its content.
+    default: ""
+  cache-dir:
+    description: Where the environments live; a runner that cannot write there builds its own under RUNNER_TEMP.
+    default: /arc-cache/pyenv
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      env:
+        PYTHON_SPEC: ${{ inputs.python-version }}
+        PACKAGES: ${{ inputs.packages }}
+        REQUIREMENTS: ${{ inputs.requirements }}
+        ACTION_FILE: ${{ github.action_path }}/action.yml
+        CACHE_DIR: ${{ inputs.cache-dir }}
+      run: |
+        root=$CACHE_DIR
+        mkdir -p "$root" 2>/dev/null && [ -w "$root" ] || root="$RUNNER_TEMP/pyenv"   # a runner without the node cache builds its own
+        mkdir -p "$root/locks"
+        key=$( { echo "$PYTHON_SPEC"; echo "$PACKAGES"; [ -z "$REQUIREMENTS" ] || cat "$REQUIREMENTS"; cat "$ACTION_FILE"
+                 grep '^VERSION_ID=' /etc/os-release; date -u +%G-W%V; } | sha256sum | cut -c1-16)
+        echo "root=$root" >> "$GITHUB_OUTPUT"
+        echo "key=$key" >> "$GITHUB_OUTPUT"
+        if [ -f "$root/$key/complete" ]; then echo "hit=true" >> "$GITHUB_OUTPUT"; echo "pyenv $key: built $(cat "$root/$key/complete"), reused"; fi
+    - if: steps.key.outputs.hit != 'true'
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      with:
+        python-version: ${{ inputs.python-version }}
+    - if: steps.key.outputs.hit != 'true'
+      shell: bash
+      env:
+        ROOT: ${{ steps.key.outputs.root }}
+        KEY: ${{ steps.key.outputs.key }}
+        PACKAGES: ${{ inputs.packages }}
+        REQUIREMENTS: ${{ inputs.requirements }}
+      run: |
+        exec 9>"$ROOT/locks/$KEY" && flock 9   # one builder per key; the lock goes with this shell
+        dir="$ROOT/$KEY"
+        if [ -f "$dir/complete" ]; then echo "pyenv $KEY: built meanwhile by another job"; exit 0; fi
+        rm -rf "$dir" && mkdir -p "$dir"
+        # The interpreter is copied in, so the venv outlives this job's tool cache; its RUNPATH needs LD_LIBRARY_PATH.
+        cp -a "$pythonLocation" "$dir/python"
+        export LD_LIBRARY_PATH="$dir/python/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        "$dir/python/bin/python3" -m venv "$dir/venv"
+        set -f   # a requirement such as pkg[extra] is no glob
+        "$dir/venv/bin/python" -m pip install --quiet --disable-pip-version-check --no-cache-dir \
+          $PACKAGES ${REQUIREMENTS:+-r "$REQUIREMENTS"}
+        "$dir/venv/bin/python" -m pip freeze --all > "$dir/freeze.txt"
+        date -u +%FT%TZ > "$dir/complete"   # written last: a reader uses only a complete env
+        # Envs of earlier weeks (a directory's time is its last entry, complete); a job still using one is under a week old.
+        find "$ROOT" -mindepth 1 -maxdepth 1 -type d ! -name locks -mtime +14 -exec rm -rf {} +
+        find "$ROOT/locks" -type f -mtime +14 -delete
+    - shell: bash
+      env:
+        DIR: ${{ steps.key.outputs.root }}/${{ steps.key.outputs.key }}
+      run: |
+        echo "$DIR/venv/bin" >> "$GITHUB_PATH"
+        echo "LD_LIBRARY_PATH=$DIR/python/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+        echo "pythonLocation=$DIR/python" >> "$GITHUB_ENV"
+        echo "pyenv: $(LD_LIBRARY_PATH="$DIR/python/lib" "$DIR/venv/bin/python" -V), $(wc -l < "$DIR/freeze.txt") packages, freeze sha $(sha256sum < "$DIR/freeze.txt" | cut -c1-12)"

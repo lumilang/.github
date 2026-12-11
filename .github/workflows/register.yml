@@ -1,0 +1,79 @@
+# A LumiLang repository's register checks, with the register tools of the lumilang-interfaces submodule it pins:
+# every requirement traced and every marker resolvable, an id a pull request adds free in every register, and
+# nothing of the private register in the register or in a commit the change adds.
+#
+#   jobs:
+#     register:
+#       uses: lumilang/.github/.github/workflows/register.yml@v1
+#       secrets: {read-token: "${{ secrets.LUMILANG_READ_TOKEN }}"}
+name: register
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        description: The runner labels, as a JSON array
+        type: string
+        default: '["self-hosted", "lumilang"]'
+      interfaces:
+        description: The path of the lumilang-interfaces submodule
+        type: string
+        default: lumilang-interfaces
+      private-register:
+        description: The private register repository the leak check reads, as owner/name
+        type: string
+        default: lumilang/private-requirements
+    secrets:
+      read-token:
+        description: A token that reads lumilang-interfaces, the other registers and the private register
+        required: true
+
+permissions: {contents: read, pull-requests: read}
+
+jobs:
+  register:
+    name: register
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    timeout-minutes: 10
+    env:
+      LUMILANG_READ_TOKEN: ${{ secrets.read-token }}
+      TOOLS: ${{ inputs.interfaces }}/tools
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        timeout-minutes: 5
+        with: {fetch-depth: 0}
+      - uses: lumilang/.github/actions/submodules@v1
+        timeout-minutes: 3
+        with:
+          token: ${{ secrets.read-token }}
+          paths: ${{ inputs.interfaces }}
+          depth: '1'
+          recursive: 'false'
+      - name: PyYAML, which every register tool reads with
+        timeout-minutes: 5
+        run: python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet --disable-pip-version-check --user pyyaml
+      - name: Every requirement is traced and every marker resolves
+        timeout-minutes: 3
+        run: python3 "$TOOLS/reqtrace.py" check
+      - name: An id this change adds is free in every LumiLang register
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 3
+        env: {GITHUB_BASE_REF: "${{ github.base_ref }}"}
+        run: python3 "$TOOLS/reqidcheck.py" check
+      - name: The private register, read to check against
+        timeout-minutes: 3
+        env: {PRIVATE: "${{ inputs.private-register }}"}
+        run: |
+          rm -rf "$RUNNER_TEMP/private"
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$LUMILANG_READ_TOKEN"; }; f' \
+            clone -q --depth 1 "https://github.com/$PRIVATE.git" "$RUNNER_TEMP/private"
+      - name: Nothing private is in the register or in a commit this change adds
+        timeout-minutes: 3
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          span=HEAD
+          if [ -n "$BASE" ] && [ "$BASE" != 0000000000000000000000000000000000000000 ] && git cat-file -e "$BASE^{commit}" 2>/dev/null \
+             && [ "$EVENT" != schedule ]; then span="$BASE..HEAD"; fi
+          python3 "$TOOLS/leakcheck.py" check --private "$RUNNER_TEMP/private" --history "$span"

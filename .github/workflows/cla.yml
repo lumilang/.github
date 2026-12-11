@@ -1,0 +1,54 @@
+# Every commit author of a pull request has signed the LumiLang contributor agreement (CLA.md in this repository);
+# signatures live in the calling repository's cla-signatures branch. The caller keeps the triggers, the permissions
+# and passes nothing secret: the run's own token signs.
+#
+#   on:
+#     pull_request_target: {types: [opened, synchronize, closed]}
+#     issue_comment: {types: [created]}
+#   permissions: {actions: write, contents: write, pull-requests: write, statuses: write}
+#   jobs:
+#     cla:
+#       uses: lumilang/.github/.github/workflows/cla.yml@v1
+name: CLA
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        description: The runner labels, as a JSON array
+        type: string
+        default: '["self-hosted", "lumilang"]'
+      allowlist:
+        description: Comma-separated authors who need not sign
+        type: string
+        default: thomasnordquist,dependabot[bot],github-actions[bot]
+      document:
+        description: The agreement's URL
+        type: string
+        default: https://github.com/lumilang/.github/blob/main/CLA.md
+      lock-after-merge:
+        description: Lock the pull request once it closes
+        type: boolean
+        default: true
+
+jobs:
+  cla:
+    name: Every author has signed the CLA
+    # pull_request_target holds a write token: never check out or run pull request code here.
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      (github.event.issue.pull_request &&
+       (github.event.comment.body == 'recheck' ||
+        contains(github.event.comment.body, 'I have read the CLA Document and I hereby sign the CLA')))
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    timeout-minutes: 5
+    steps:
+      - uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          path-to-document: ${{ inputs.document }}
+          path-to-signatures: signatures/version1/cla.json
+          branch: cla-signatures
+          allowlist: ${{ inputs.allowlist }}
+          lock-pullrequest-aftermerge: ${{ inputs.lock-after-merge }}

@@ -1,0 +1,43 @@
+# Open or update the calling workflow's issue when its run did not succeed. The caller's `if:` says when, and
+# grants `permissions: {contents: read, issues: write}`; `github` is the caller's, so the issue names its workflow.
+name: red run report
+
+on:
+  workflow_call:
+    inputs:
+      needs:
+        description: toJSON(needs) of the calling job
+        required: true
+        type: string
+      log-artifact:
+        description: An artifact of this run whose log-file end the issue quotes
+        type: string
+        default: ''
+      log-file:
+        description: The log's name inside log-artifact
+        type: string
+        default: ''
+      runs-on:
+        description: The runner labels, as a JSON array
+        type: string
+        default: '["self-hosted", "lumilang"]'
+
+jobs:
+  report:
+    name: open or update the workflow's issue
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    timeout-minutes: 10
+    permissions: {contents: read, issues: write}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: inputs.log-artifact != ''
+        continue-on-error: true   # a job that died early uploaded none
+        timeout-minutes: 3
+        with:
+          name: ${{ inputs.log-artifact }}
+          path: ${{ runner.temp }}/report-log
+      - uses: lumilang/.github/actions/red-run-report@v1
+        timeout-minutes: 3
+        with:
+          needs: ${{ inputs.needs }}
+          log-file: ${{ inputs.log-file != '' && format('{0}/report-log/{1}', runner.temp, inputs.log-file) || '' }}

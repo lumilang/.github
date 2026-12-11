@@ -1,0 +1,23 @@
+# Open or update the calling workflow's issue when its run did not succeed; the caller's `if:` says when.
+# The job needs `issues: write`.
+name: red run report
+description: Comment on, or open, the issue that says this workflow's run did not succeed, quoting the end of a log.
+inputs:
+  needs:
+    description: toJSON(needs) of the calling job; each job's result is named in the issue.
+    required: true
+  log-file:
+    description: A file whose end the issue quotes; a missing one is skipped.
+    default: ''
+  token:
+    description: A token that writes issues of this repository.
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        NEEDS_JSON: ${{ inputs.needs }}
+        LOG_FILE: ${{ inputs.log-file }}
+      run: python3 "$GITHUB_ACTION_PATH/red_run_report.py" ${LOG_FILE:+--log "$LOG_FILE"}

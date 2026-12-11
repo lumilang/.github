@@ -1,0 +1,38 @@
+# GITHUB_TOKEN reads only the calling repository, so a private submodule needs a token that reads the others.
+name: submodules
+description: Check out the submodules a repository pins, at the commits it pins, with a token the caller passes.
+inputs:
+  token:
+    description: A token that reads the private repositories the submodules name, such as secrets.LUMILANG_READ_TOKEN. Required; an empty one fails the step.
+    required: true
+  paths:
+    description: Space-separated submodule paths; empty means every submodule.
+    default: ''
+  depth:
+    description: History depth to fetch, such as "1"; empty means full history.
+    default: ''
+  recursive:
+    description: '"true" also checks out the submodules of each submodule.'
+    default: 'true'
+  path:
+    description: The superproject's directory, relative to the workspace.
+    default: '.'
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: ${{ inputs.path }}
+      env:
+        TOKEN: ${{ inputs.token }}
+        PATHS: ${{ inputs.paths }}
+        DEPTH: ${{ inputs.depth }}
+        RECURSIVE: ${{ inputs.recursive }}
+      run: |
+        [ -n "$TOKEN" ] || { echo "::error::no token: the caller passes a token that reads the private submodules"; exit 1; }
+        args=(--init --force)   # --force: a reused runner can hold a pin whose work tree was emptied
+        [ "$RECURSIVE" = true ] && args+=(--recursive)
+        [ -n "$DEPTH" ] && args+=(--depth "$DEPTH")
+        # The cleared extraheader keeps actions/checkout's GITHUB_TOKEN header off the submodules' fetch.
+        git -c credential.helper='!f() { echo username=x-access-token; echo "password=$TOKEN"; }; f' \
+          -c http.https://github.com/.extraheader= submodule update "${args[@]}" -- $PATHS
+        git submodule status
