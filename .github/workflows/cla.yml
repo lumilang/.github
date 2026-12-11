@@ -8,7 +8,7 @@
 #   permissions: {actions: write, contents: write, pull-requests: write, statuses: write}
 #   jobs:
 #     cla:
-#       uses: lumilang/.github/.github/workflows/cla.yml@v1
+#       uses: lumilang/.github/.github/workflows/cla.yml@v1.0.0
 name: CLA
 
 on:

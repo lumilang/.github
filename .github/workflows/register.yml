@@ -4,7 +4,7 @@
 #
 #   jobs:
 #     register:
-#       uses: lumilang/.github/.github/workflows/register.yml@v1
+#       uses: lumilang/.github/.github/workflows/register.yml@v1.0.0
 #       secrets: {read-token: "${{ secrets.LUMILANG_READ_TOKEN }}"}
 name: register
 
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         timeout-minutes: 5
         with: {fetch-depth: 0}
-      - uses: lumilang/.github/actions/submodules@v1
+      - uses: lumilang/.github/actions/submodules@v1.0.0
         timeout-minutes: 3
         with:
           token: ${{ secrets.read-token }}
