@@ -4,7 +4,7 @@
 #
 #   jobs:
 #     register:
-#       uses: lumilang/.github/.github/workflows/register.yml@v1.0.0
+#       uses: lumilang/.github/.github/workflows/register.yml@v1.1.0
 #       secrets: {read-token: "${{ secrets.LUMILANG_READ_TOKEN }}"}
 name: register
 
@@ -12,7 +12,7 @@ on:
   workflow_call:
     inputs:
       runs-on:
-        description: The runner labels, as a JSON array
+        description: Our runner labels for trusted code, as a JSON array; other events run on ubuntu-latest
         type: string
         default: '["self-hosted", "lumilang"]'
       trace:
@@ -35,7 +35,8 @@ on:
 jobs:
   register:
     name: register
-    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    # Our runners for trusted code only, GitHub's otherwise (README.md, Runner choice).
+    runs-on: ${{ (contains(fromJSON('["push","schedule","workflow_dispatch","merge_group"]'), github.event_name) || (startsWith(github.event_name, 'pull_request') && github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(inputs.runs-on) || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions: {contents: read, pull-requests: read}
     env:
@@ -45,7 +46,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         timeout-minutes: 5
         with: {fetch-depth: 0}
-      - uses: lumilang/.github/actions/submodules@v1.0.0
+      - uses: lumilang/.github/actions/submodules@v1.1.0
         timeout-minutes: 3
         with:
           token: ${{ secrets.read-token }}

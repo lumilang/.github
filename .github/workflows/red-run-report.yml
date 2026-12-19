@@ -18,14 +18,15 @@ on:
         type: string
         default: ''
       runs-on:
-        description: The runner labels, as a JSON array
+        description: Our runner labels for trusted code, as a JSON array; other events run on ubuntu-latest
         type: string
         default: '["self-hosted", "lumilang"]'
 
 jobs:
   report:
     name: open or update the workflow's issue
-    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    # Our runners for trusted code only, GitHub's otherwise (README.md, Runner choice).
+    runs-on: ${{ (contains(fromJSON('["push","schedule","workflow_dispatch","merge_group"]'), github.event_name) || (startsWith(github.event_name, 'pull_request') && github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(inputs.runs-on) || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions: {contents: read, issues: write}
     steps:
@@ -36,7 +37,7 @@ jobs:
         with:
           name: ${{ inputs.log-artifact }}
           path: ${{ runner.temp }}/report-log
-      - uses: lumilang/.github/actions/red-run-report@v1.0.0
+      - uses: lumilang/.github/actions/red-run-report@v1.1.0
         timeout-minutes: 3
         with:
           needs: ${{ inputs.needs }}
