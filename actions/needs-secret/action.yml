@@ -1,0 +1,18 @@
+# Put after a job's public part and before what reads a secret: a fork's pull request gets none (README.md, Secrets).
+name: needs secret
+description: Fail with a plain reason in the job summary when the secret a job needs is empty, as on a fork's pull request.
+inputs:
+  name:
+    description: The secret's name, for the message.
+    required: true
+  value:
+    description: The secret, such as secrets.LUMILANG_READ_TOKEN.
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        NAME: ${{ inputs.name }}
+        VALUE: ${{ inputs.value }}
+      run: '"$GITHUB_ACTION_PATH/needs_secret.sh" "$NAME" "$VALUE"'

@@ -28,7 +28,7 @@ runs:
         DEPTH: ${{ inputs.depth }}
         RECURSIVE: ${{ inputs.recursive }}
       run: |
-        [ -n "$TOKEN" ] || { echo "::error::no token: the caller passes a token that reads the private submodules"; exit 1; }
+        "$GITHUB_ACTION_PATH/../needs-secret/needs_secret.sh" "a token that reads the private submodules" "$TOKEN" || exit 1
         args=(--init --force)   # --force: a reused runner can hold a pin whose work tree was emptied
         [ "$RECURSIVE" = true ] && args+=(--recursive)
         [ -n "$DEPTH" ] && args+=(--depth "$DEPTH")

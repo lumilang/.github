@@ -1,0 +1,27 @@
+# Every job of the calling repository's workflows uses our runners only for trusted code (README.md, Runner choice).
+#
+#   on: {push: {branches: [main]}, pull_request: }
+#   jobs:
+#     runner-choice:
+#       uses: lumilang/.github/.github/workflows/runner-choice.yml@v1.1.0
+name: runner choice
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        description: Our runner labels for trusted code, as a JSON array; other events run on ubuntu-latest
+        type: string
+        default: '["self-hosted", "lumilang"]'
+
+jobs:
+  runner-choice:
+    name: runner choice
+    runs-on: ${{ (contains(fromJSON('["push","schedule","workflow_dispatch","merge_group"]'), github.event_name) || (startsWith(github.event_name, 'pull_request') && github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(inputs.runs-on) || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        timeout-minutes: 3
+      - uses: lumilang/.github/actions/runner-choice@v1.1.0
+        timeout-minutes: 3

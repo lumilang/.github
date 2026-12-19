@@ -1,4 +1,5 @@
-# Each shared action runs here, on the commit under test, on the runners the LumiLang repositories use.
+# Each shared action runs here, on the commit under test. A public repository may not use the org's runner group, so
+# these jobs run on GitHub's runners whatever the event (README.md, Runner choice); the alias checks that GitHub reads anchors.
 name: test
 on:
   push: {branches: [main]}
@@ -11,7 +12,7 @@ concurrency:
 
 jobs:
   actions:
-    runs-on: [self-hosted, lumilang]
+    runs-on: &hosted ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -57,6 +58,14 @@ jobs:
           path: superproject-test
       - name: The empty token failed the step
         run: test "${{ steps.empty.outcome }}" = failure
+      - name: needs-secret refuses an empty secret, with the reason in the summary, and passes a set one
+        run: |
+          summary=$RUNNER_TEMP/needs-secret.md
+          if GITHUB_STEP_SUMMARY=$summary actions/needs-secret/needs_secret.sh AN_EMPTY_SECRET ''; then exit 1; fi
+          grep -q 'needs a secret a fork does not get (AN_EMPTY_SECRET); runs after a maintainer approves or on merge' "$summary"
+          actions/needs-secret/needs_secret.sh A_SET_SECRET set
+      - uses: ./actions/needs-secret
+        with: {name: A_SET_SECRET, value: set}
 
       - uses: ./actions/pyenv
         with:
@@ -77,3 +86,10 @@ jobs:
           install: ${{ runner.temp }}/package
       - name: node set up Node 22 and installed the package
         run: node --version | grep -q '^v22\.'
+
+  runner-choice:
+    runs-on: *hosted
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: ./actions/runner-choice

@@ -1,0 +1,20 @@
+# Fails when a job of the calling repository's workflows can run on our runners for untrusted code (README.md, Runner choice).
+name: runner choice
+description: Check that every workflow job uses our runners only for trusted code, and say where this run's jobs run.
+inputs:
+  path:
+    description: The repository's directory, relative to the workspace.
+    default: '.'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: '22'
+    - shell: bash
+      env:
+        ROOT: ${{ inputs.path }}
+      run: |
+        npm ci --prefix "$GITHUB_ACTION_PATH" --silent --no-audit --no-fund
+        node "$GITHUB_ACTION_PATH/test_check.mjs"
+        node "$GITHUB_ACTION_PATH/check.mjs" --explain "$ROOT"
