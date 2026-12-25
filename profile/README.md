@@ -50,16 +50,21 @@ Every picture on this page is a real render of a LumiLang file by the engine, th
 - **[lumilang.ai](https://lumilang.ai)**: touch the screens in your browser, read their files, and describe a screen of your own in the [writer](https://lumilang.ai/#describe).
 - **[Your own AI](https://lumilang.ai/#ai)**: add LumiLang as a connector (an MCP server) to your AI app, and it can write, check and draw screens too.
 
-You can't install LumiLang on a panel of your own yet.
+- **[Install on a panel](https://lumilang.ai/install/)**: flash an ESP32 display board from your browser over USB, in a few minutes.
 
 ## Repositories
 
-The code is licensed under AGPL-3.0, and the repositories below are being prepared for release:
+The code is licensed under AGPL-3.0.
+
+Public now:
+
+- **[lumilang-homeassistant](https://github.com/lumilang/lumilang-homeassistant)**: the Home Assistant integration that puts your entities on LumiLang screens.
+
+Coming soon, being prepared for release:
 
 - **lumilang-engine**: the LumiLang language and the engine that draws it.
 - **lumilang-tools**: the document checker, formatter and editor support.
 - **lumilang-firmware**: firmware that turns an ESP32 board with a display into a LumiLang panel.
-- **lumilang-ha**: the Home Assistant integration that puts your entities on LumiLang screens.
 - **lumilang-android**: LumiLang for Android: screens, live wallpaper and home-screen widgets.
 - **lumilang-interfaces**: the requirements the repositories share.
 
