@@ -4,8 +4,12 @@
 #
 #   jobs:
 #     register:
-#       uses: lumilang/.github/.github/workflows/register.yml@v1.1.0
+#       uses: lumilang/.github/.github/workflows/register.yml@v1.2.0
 #       secrets: {read-token: "${{ secrets.LUMILANG_READ_TOKEN }}"}
+#
+# A caller that keeps the token as the secret LUMILANG_READ_TOKEN of an environment names it, and inherits:
+#       with: {environment: ci}
+#       secrets: inherit
 name: register
 
 on:
@@ -27,20 +31,25 @@ on:
         description: The private register repository the leak check reads, as owner/name
         type: string
         default: lumilang/private-requirements
+      environment:
+        description: The caller's environment whose secret LUMILANG_READ_TOKEN is the token; empty takes read-token
+        type: string
+        default: ""
     secrets:
       read-token:
         description: A token that reads lumilang-interfaces, the other registers and the private register
-        required: true
+        required: false
 
 jobs:
   register:
     name: register
+    environment: {name: "${{ inputs.environment }}", deployment: false}
     # Our runners for trusted code only, GitHub's otherwise (README.md, Runner choice).
     runs-on: ${{ (contains(fromJSON('["push","schedule","workflow_dispatch","merge_group"]'), github.event_name) || (startsWith(github.event_name, 'pull_request') && github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(inputs.runs-on) || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions: {contents: read, pull-requests: read}
     env:
-      LUMILANG_READ_TOKEN: ${{ secrets.read-token }}
+      LUMILANG_READ_TOKEN: ${{ secrets.LUMILANG_READ_TOKEN || secrets.read-token }}
       TOOLS: ${{ inputs.interfaces }}/tools
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -49,7 +58,7 @@ jobs:
       - uses: lumilang/.github/actions/submodules@v1.1.0
         timeout-minutes: 3
         with:
-          token: ${{ secrets.read-token }}
+          token: ${{ secrets.LUMILANG_READ_TOKEN || secrets.read-token }}
           paths: ${{ inputs.interfaces }}
           recursive: 'false'
       - name: The private register the leak check reads
