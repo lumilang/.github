@@ -21,7 +21,7 @@
 
 The LumiLang organisation's shared GitHub files: the community files (CLA, CONTRIBUTING, SECURITY, LICENSE), the
 organisation profile, shared actions under `actions/` and reusable workflows under `.github/workflows/`. A tag is never
-moved, a change is a new tag; callers pin the tag's full commit and name the tag in a comment (SECURITY-CHECKLIST WF-5).
+moved, a change is a new tag; callers pin the tag's full commit and name the tag in a comment.
 
 ## Runner choice
 
@@ -39,7 +39,7 @@ runs-on: ${{ (contains(fromJSON('["push","schedule","workflow_dispatch","merge_g
 
 A workflow with several jobs writes it once as a YAML anchor (`runs-on: &runner ${{ … }}`) and reuses it
 (`runs-on: *runner`). The shared workflows here take the set as their `runs-on` input and apply the same gate.
-lumilang-firmware generates its workflows and writes the expression from one place in its generator.
+A repository that generates its workflows writes the expression from one place in its generator.
 
 `actions/runner-choice` holds the rule: it evaluates every job's `runs-on` with GitHub's own expression library
 (`@actions/expressions`) for a fork's pull request, a deleted fork, a fork's `pull_request_target`, a review, a comment,
@@ -86,7 +86,8 @@ Assistant integration sends it to a panel together with the values it shows.
 | [.github](https://github.com/lumilang/.github) | Shared workflows, the contributor agreement and the organisation profile. |
 
 The engine, the tools and the Home Assistant integration each hold lumilang-interfaces as a submodule; the engine
-also holds lumilang-tools. The panel firmware and LumiLang for Android are not public yet.
+also holds lumilang-tools. The [organisation page](https://github.com/lumilang) says what is
+not public yet.
 
 ## Licence
 

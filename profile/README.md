@@ -62,12 +62,11 @@ LumiLang is an early preview: the language and the engine may still change. The 
 | [lumilang-tools](https://github.com/lumilang/lumilang-tools) | The document checker, the formatter and the editor support. |
 | [lumilang-interfaces](https://github.com/lumilang/lumilang-interfaces) | The contracts the repositories share: requirements, ids and test vectors. |
 | [lumilang-homeassistant](https://github.com/lumilang/lumilang-homeassistant) | LumiLang for Home Assistant: your devices on LumiLang screens. |
+| Panel firmware | Turns an ESP32 board with a display into a LumiLang panel. Not public yet. |
+| LumiLang for Android | Screens, live wallpaper and home-screen widgets on Android. Not public yet. |
 | [.github](https://github.com/lumilang/.github) | Shared workflows, the contributor agreement and this profile. |
 
 A document says what a screen shows. The tools check it, the engine draws it, and a server such as the Home Assistant
 integration sends it to a panel together with the values it shows.
-
-Not public yet: the firmware that turns an ESP32 board with a display into a LumiLang panel, and LumiLang for Android
-with screens, live wallpaper and home-screen widgets.
 
 Contributions are welcome: see [CONTRIBUTING.md](https://github.com/lumilang/.github/blob/main/CONTRIBUTING.md).
