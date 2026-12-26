@@ -9,7 +9,7 @@
 
 <p align="center"><strong><a href="https://lumilang.ai">lumilang.ai</a></strong>: touch live screens in your browser and describe one of your own.</p>
 
-**One language for touch screens.** You write a screen as one small JSON file, and the LumiLang engine draws it: on a panel with an ESP32 chip, on Android and in your browser. A server sends the file and the values in it; a person or an AI writes it. Change the file and the screen changes, without new firmware or a new app.
+**One language for touch screens.** You write a screen as one small JSON file, and the LumiLang engine draws it. The engine runs on microcontrollers like the ESP32, on Android and in your browser. A server sends the file and the values in it; a person or an AI writes it. Change the file and the screen changes, without new firmware or a new app.
 
 <p align="center">
   <img src="images/house-day.gif" width="640" alt="A house drawn by LumiLang turns through one day: the sun moves, the solar panels fill, the lights come on at dusk and the power figure in the corner follows.">
