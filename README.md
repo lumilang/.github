@@ -39,23 +39,19 @@ jobs run on `ubuntu-latest` whatever the event.
 
 ## Public repositories
 
-A public repository uses none of the sets above. The owner's own builds of it run on that repository's own pool,
-`[self-hosted, public-pool]`; everyone else's run on GitHub. A repository that has such a pool calls `route.yml`, pinned
-to a full commit SHA, and writes on each job:
+A public repository uses none of the sets above. The owner's own builds of it run on `[self-hosted, public-pool]`,
+everyone else's on GitHub. The organisation's runner group `public-pool` accepts only jobs defined in
+`.github/workflows/public-job.yml` at one commit, so each job there is a call of it:
 
 ```yaml
 jobs:
-  route:
-    uses: lumilang/.github/.github/workflows/route.yml@<full commit SHA>
-  test:
-    needs: route
-    if: ${{ !cancelled() }}
-    runs-on: ${{ fromJSON(needs.route.outputs.runner || '"ubuntu-latest"') }}
+  ruff:
+    uses: lumilang/.github/.github/workflows/public-job.yml@<the commit the runner group names>
+    with: {python-version: "3.14", packages: ruff==0.16.9, run: ruff format --check .}
 ```
 
-The routing is convenience only, since a pull request can edit it. The pool refuses other people's jobs on the machine
-and holds nothing they could take (private-devtools `runners/README.md`). A pool has no Docker and no sudo: a job that
-needs either stays on `ubuntu-latest`.
+A change to that file takes effect once a caller pins the new commit and an organisation owner names it in the group.
+A pool job has no Docker and no sudo: a job that needs either stays on `ubuntu-latest`.
 
 ### What a job needs on GitHub's runners
 

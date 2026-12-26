@@ -1,0 +1,69 @@
+# One job of a public repository: the owner's own build runs on our public pool, everyone else's on GitHub.
+# The organisation's runner group public-pool accepts only jobs defined in this file at one commit, so a pull request
+# cannot reach the pool by editing a workflow: its own jobs never start there, and this file chooses for it.
+#
+#   jobs:
+#     ruff:
+#       uses: lumilang/.github/.github/workflows/public-job.yml@<the commit the runner group names>
+#       with: {python-version: "3.14", packages: ruff==0.16.9, run: ruff format --check .}
+#
+# The check is then called "ruff / job". A pool job has no Docker and no sudo.
+name: public job
+
+on:
+  workflow_call:
+    inputs:
+      run:
+        description: Commands, run by bash in the checkout
+        type: string
+        required: true
+      python-version:
+        description: Set up this Python (empty for none)
+        type: string
+        default: ""
+      packages:
+        description: pip install arguments for that Python
+        type: string
+        default: ""
+      requirements:
+        description: A requirements file for that Python
+        type: string
+        default: ""
+      node-version:
+        description: Set up this Node (empty for the runner's own)
+        type: string
+        default: ""
+      timeout-minutes:
+        type: number
+        default: 10
+
+permissions: {}
+
+jobs:
+  job:
+    name: job
+    # No input may reach runs-on: the caller's workflow file can be a stranger's. The github context is the caller's.
+    runs-on: >-
+      ${{ github.actor_id == '7721625' && github.actor == 'thomasnordquist' && github.triggering_actor == 'thomasnordquist'
+      && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+      && fromJSON('["self-hosted","public-pool"]') || 'ubuntu-latest' }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - if: inputs.python-version != ''
+        uses: lumilang/.github/actions/pyenv@5a7011e8d0c29d446c98316bd930885569cbb8fb # v1.1.0
+        with:
+          python-version: ${{ inputs.python-version }}
+          packages: ${{ inputs.packages }}
+          requirements: ${{ inputs.requirements }}
+      - if: inputs.node-version != ''
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: ${{ inputs.node-version }}
+      - env:
+          COMMANDS: ${{ inputs.run }}
+        run: bash -eo pipefail -c "$COMMANDS"
