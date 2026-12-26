@@ -35,6 +35,11 @@ jobs:
           NEEDS_JSON: '{"actions": {"result": "failure"}}'
         run: python3 actions/red-run-report/red_run_report.py --dry-run | grep -q '^The test workflow did not succeed \[ci-red-test\]$'
 
+      - name: every screen picture opens its screen in the live gallery
+        run: |
+          python3 profile/test_gallery_links.py
+          python3 profile/gallery_links.py
+
       - name: A superproject that pins a submodule
         run: |
           rm -rf superproject-test && git init -q superproject-test && cd superproject-test

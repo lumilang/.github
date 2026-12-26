@@ -1,0 +1,14 @@
+# Once a day: the gallery on lumilang.ai still has every screen the public READMEs link to (profile/gallery_links.py).
+name: gallery links
+on:
+  schedule: [{cron: '23 5 * * *'}]
+  workflow_dispatch:
+permissions: {contents: read}
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: python3 profile/gallery_links.py --all
