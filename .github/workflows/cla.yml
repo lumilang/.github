@@ -8,7 +8,7 @@
 #   permissions: {actions: write, contents: write, pull-requests: write, statuses: write}
 #   jobs:
 #     cla:
-#       uses: lumilang/.github/.github/workflows/cla.yml@v1.1.0
+#       uses: lumilang/.github/.github/workflows/cla.yml@5a7011e8d0c29d446c98316bd930885569cbb8fb # v1.1.0
 name: CLA
 
 on:
@@ -31,6 +31,8 @@ on:
         type: boolean
         default: true
 
+permissions: {}
+
 jobs:
   cla:
     name: Every author has signed the CLA
@@ -43,6 +45,7 @@ jobs:
     # Our runners for trusted code only, GitHub's otherwise (README.md, Runner choice).
     runs-on: ${{ (contains(fromJSON('["push","schedule","workflow_dispatch","merge_group"]'), github.event_name) || (startsWith(github.event_name, 'pull_request') && github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(inputs.runs-on) || 'ubuntu-latest' }}
     timeout-minutes: 5
+    permissions: {actions: write, contents: write, pull-requests: write, statuses: write}
     steps:
       - uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
         env:

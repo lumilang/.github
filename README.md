@@ -1,8 +1,8 @@
 # lumilang/.github
 
 The LumiLang organisation's shared GitHub files: the community files (CLA, CONTRIBUTING, SECURITY, LICENSE), the
-organisation profile, shared actions under `actions/` and reusable workflows under `.github/workflows/`. Callers pin a
-tag (`@v1.1.0`); a tag is never moved, a change is a new tag.
+organisation profile, shared actions under `actions/` and reusable workflows under `.github/workflows/`. A tag is never
+moved, a change is a new tag; callers pin the tag's full commit and name the tag in a comment (SECURITY-CHECKLIST WF-5).
 
 ## Runner choice
 
@@ -31,7 +31,7 @@ runs it through the reusable workflow:
 ```yaml
 jobs:
   runner-choice:
-    uses: lumilang/.github/.github/workflows/runner-choice.yml@v1.1.0
+    uses: lumilang/.github/.github/workflows/runner-choice.yml@5a7011e8d0c29d446c98316bd930885569cbb8fb # v1.1.0
 ```
 
 This repository is public, and the organisation's runner group admits private repositories only, so its own test
