@@ -9,7 +9,7 @@
 
 <p align="center"><strong><a href="https://lumilang.ai">lumilang.ai</a></strong>: touch live screens in your browser and describe one of your own.</p>
 
-<p align="center"><strong><a href="https://lumilang.ai/install/">Install LumiLang on an ESP32 board</a></strong>: plug it into your computer by USB and the site writes the firmware from the browser, nothing to download. Needs Chrome or Edge on a computer.</p>
+<p align="center"><strong><a href="https://lumilang.ai/install/">Install LumiLang on an ESP32 display board</a></strong>: plug it into your computer by USB, and the site writes the firmware from the browser. Needs Chrome or Edge on a computer.</p>
 
 **One language for touch screens.** You write a screen as one small JSON file, and the LumiLang engine draws it. The engine runs on microcontrollers like the ESP32, on Android and in your browser. A server sends the file and the values in it; a person or an AI writes it. Change the file and the screen changes, without new firmware or a new app.
 
