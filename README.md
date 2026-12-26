@@ -37,6 +37,26 @@ jobs:
 This repository is public, and the organisation's runner group admits private repositories only, so its own test
 jobs run on `ubuntu-latest` whatever the event.
 
+## Public repositories
+
+A public repository uses none of the sets above. The owner's own builds of it run on that repository's own pool,
+`[self-hosted, public-pool]`; everyone else's run on GitHub. A repository that has such a pool calls `route.yml`, pinned
+to a full commit SHA, and writes on each job:
+
+```yaml
+jobs:
+  route:
+    uses: lumilang/.github/.github/workflows/route.yml@<full commit SHA>
+  test:
+    needs: route
+    if: ${{ !cancelled() }}
+    runs-on: ${{ fromJSON(needs.route.outputs.runner || '"ubuntu-latest"') }}
+```
+
+The routing is convenience only, since a pull request can edit it. The pool refuses other people's jobs on the machine
+and holds nothing they could take (private-devtools `runners/README.md`). A pool has no Docker and no sudo: a job that
+needs either stays on `ubuntu-latest`.
+
 ### What a job needs on GitHub's runners
 
 - Tools: `ubuntu-latest` carries Python, Node, git-lfs, build-essential and Docker. A job that installs packages uses

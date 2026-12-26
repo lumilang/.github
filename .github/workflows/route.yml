@@ -1,0 +1,35 @@
+# Which machine a public repository's job runs on: the public pool for the owner's own builds, GitHub's for all else.
+# Convenience only, a fork can edit its own copy of the call: the pool's job-started hook is what refuses.
+#
+#   jobs:
+#     route:
+#       uses: lumilang/.github/.github/workflows/route.yml@<full commit SHA>
+#     test:
+#       needs: route
+#       if: ${{ !cancelled() }}   # a skipped required check counts as passed
+#       runs-on: ${{ fromJSON(needs.route.outputs.runner || '"ubuntu-latest"') }}
+name: route
+
+on:
+  workflow_call:
+    outputs:
+      runner:
+        description: runs-on for the caller's jobs, as JSON
+        value: ${{ jobs.route.outputs.runner }}
+
+permissions: {}
+
+jobs:
+  route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      # The github context is the caller's. Same rule as the hook (private-devtools runners/public/job-started.sh).
+      runner: >-
+        ${{ github.actor_id == '7721625' && github.actor == 'thomasnordquist' && github.triggering_actor == 'thomasnordquist'
+        && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+        && '["self-hosted","public-pool"]' || '"ubuntu-latest"' }}
+    steps:
+      - run: echo "$GITHUB_EVENT_NAME by $GITHUB_ACTOR, triggered by $GITHUB_TRIGGERING_ACTOR"
+        timeout-minutes: 1
