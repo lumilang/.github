@@ -6,6 +6,6 @@
   "license": "AGPL-3.0-only",
   "dependencies": {
     "@actions/expressions": "0.3.61",
-    "yaml": "2.8.2"
+    "yaml": "2.8.3"
   }
 }
