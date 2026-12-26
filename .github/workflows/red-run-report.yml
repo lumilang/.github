@@ -22,6 +22,8 @@ on:
         type: string
         default: '["self-hosted", "lumilang"]'
 
+permissions: {}
+
 jobs:
   report:
     name: open or update the workflow's issue
@@ -37,7 +39,7 @@ jobs:
         with:
           name: ${{ inputs.log-artifact }}
           path: ${{ runner.temp }}/report-log
-      - uses: lumilang/.github/actions/red-run-report@v1.1.0
+      - uses: lumilang/.github/actions/red-run-report@5a7011e8d0c29d446c98316bd930885569cbb8fb # v1.1.0
         timeout-minutes: 3
         with:
           needs: ${{ inputs.needs }}
