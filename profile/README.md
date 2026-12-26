@@ -12,8 +12,15 @@
 **One language for touch screens.** You write a screen as one small JSON file, and the LumiLang engine draws it. The engine runs on microcontrollers like the ESP32, on Android and in your browser. A server sends the file and the values in it; a person or an AI writes it. Change the file and the screen changes, without new firmware or a new app.
 
 <p align="center">
-  <img src="images/house-day.gif" width="640" alt="A house drawn by LumiLang turns through one day: the sun moves, the solar panels fill, the lights come on at dusk and the power figure in the corner follows.">
+  <a href="https://lumilang.ai/gallery/#house">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="images/screens/house.webp">
+      <img src="images/screens/house-day.webp" width="640" alt="A house drawn by LumiLang turns through one day: the sun moves, the solar panels fill, the lights come on at dusk and the power figure in the corner follows.">
+    </picture>
+  </a>
 </p>
+
+<p align="center"><strong>Tap a picture to try it:</strong> each one opens that screen live in your browser, ready to touch.</p>
 
 ## What it does
 
@@ -24,23 +31,30 @@
 - **Lets an AI write the screen.** Describe what you want to see, and the AI writes the file, checks it and looks at the drawn result.
 
 <p align="center">
-  <img src="images/living-room-day-night.png" width="800" alt="A living room's controls drawn twice, light by day and dark by night: a ceiling light at 72 %, a floor lamp, blinds open at 60 %, a fan, a television and two scenes.">
+  <a href="https://lumilang.ai/gallery/#controls"><img src="images/screens/controls-day.webp" width="40%" alt="A living room's controls by day: the ceiling light at 72 %, a floor lamp, blinds open at 60 %, a fan, a television and two scenes"></a>
+  <a href="https://lumilang.ai/gallery/#controls"><img src="images/screens/controls-night.webp" width="40%" alt="The same living room controls by night, drawn dark from the same file"></a>
 </p>
 
 <p align="center">
-  <img src="images/scenes.png" width="800" alt="Four scenes: an aquarium with water temperature and pH, a camper van with its battery and water, a kitchen garden with the weather and its beds, and a living room with a lamp at 70 %.">
+  <a href="https://lumilang.ai/gallery/#aquarium"><img src="images/screens/aquarium.webp" width="49%" alt="An aquarium with five orange fish at 24.6 degrees, with oxygen and pH beside them"></a>
+  <a href="https://lumilang.ai/gallery/#camper"><img src="images/screens/camper.webp" width="49%" alt="A camper van cut open by a lake, with its battery, its water and its warmth"></a>
+  <a href="https://lumilang.ai/gallery/#garden"><img src="images/screens/garden.webp" width="49%" alt="A kitchen garden with four rows of vegetables; the tomatoes are dry at 24 %"></a>
+  <a href="https://lumilang.ai/gallery/#stag"><img src="images/screens/stag.webp" width="49%" alt="A lamp at 70 % over a table; the shadow of a vase on the wall is a stag"></a>
 </p>
 
 <p align="center">
-  <img src="images/home-assistant.png" width="560" alt="A panel made by the Home Assistant integration: the living room light at 60 %, the heating set to 21 degrees and a blind open at 70 %.">
+  <a href="https://lumilang.ai/home-assistant/"><img src="images/home-assistant.png" width="560" alt="A panel made by the Home Assistant integration: the living room light at 60 %, the heating set to 21 degrees and a blind open at 70 %."></a>
 </p>
 
 <p align="center">
-  <img src="images/devices.png" width="800" alt="Three device screens: a round thermostat at 19.0 and 22.5 degrees, an espresso machine at 93 degrees, and a washing machine in the dark theme, ready to start a cotton wash.">
+  <a href="https://lumilang.ai/gallery/#thermostat"><img src="images/screens/thermostat.webp" width="32%" alt="A round thermostat: 19.0 degrees in the room, set to 22.5"></a>
+  <a href="https://lumilang.ai/gallery/#espresso"><img src="images/screens/espresso.webp" width="32%" alt="An espresso machine cut open, its boiler at 93 degrees"></a>
+  <a href="https://lumilang.ai/gallery/#washer"><img src="images/screens/washer.webp" width="32%" alt="A washing machine in the dark theme, ready to start a cotton wash"></a>
 </p>
 
 <p align="center">
-  <img src="images/charts-and-e-paper.png" width="800" alt="A chart of electricity prices that shows the cheapest hour, and a black-and-white e-paper screen for the front door with the week's weather.">
+  <a href="https://lumilang.ai/gallery/#chart-price"><img src="images/screens/chart-price.webp" width="49%" alt="A chart of electricity prices, the cheapest three hours from 02:00 in green"></a>
+  <a href="https://lumilang.ai/gallery/#paper-door"><img src="images/screens/paper-door.webp" width="49%" alt="A black-and-white e-paper screen for the front door: 9 degrees, rain from 15:00, take the umbrella"></a>
 </p>
 
 Every picture on this page is a real render of a LumiLang file by the engine, the same one that runs on the panels.

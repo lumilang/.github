@@ -4,6 +4,7 @@ name: test
 on:
   push: {branches: [main]}
   pull_request:
+  merge_group:
   workflow_dispatch:
 permissions: {contents: read}
 concurrency:
@@ -33,6 +34,11 @@ jobs:
         env:
           NEEDS_JSON: '{"actions": {"result": "failure"}}'
         run: python3 actions/red-run-report/red_run_report.py --dry-run | grep -q '^The test workflow did not succeed \[ci-red-test\]$'
+
+      - name: every screen picture opens its screen in the live gallery
+        run: |
+          python3 profile/test_gallery_links.py
+          python3 profile/gallery_links.py
 
       - name: A superproject that pins a submodule
         run: |
