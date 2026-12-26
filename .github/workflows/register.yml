@@ -4,7 +4,7 @@
 #
 #   jobs:
 #     register:
-#       uses: lumilang/.github/.github/workflows/register.yml@v1.1.0
+#       uses: lumilang/.github/.github/workflows/register.yml@5a7011e8d0c29d446c98316bd930885569cbb8fb # v1.1.0
 #       secrets: {read-token: "${{ secrets.LUMILANG_READ_TOKEN }}"}
 name: register
 
@@ -32,6 +32,8 @@ on:
         description: A token that reads lumilang-interfaces, the other registers and the private register
         required: true
 
+permissions: {}
+
 jobs:
   register:
     name: register
@@ -46,7 +48,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         timeout-minutes: 5
         with: {fetch-depth: 0}
-      - uses: lumilang/.github/actions/submodules@v1.1.0
+      - uses: lumilang/.github/actions/submodules@5a7011e8d0c29d446c98316bd930885569cbb8fb # v1.1.0
         timeout-minutes: 3
         with:
           token: ${{ secrets.read-token }}
