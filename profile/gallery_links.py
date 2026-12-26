@@ -1,9 +1,10 @@
 """Every screen picture in the public READMEs opens a page where that screen can be touched.
 
-Reads the READMEs of this checkout and, with --all, those on the main branch of the other public repositories. Fails when a
-link names a screen the live gallery does not have, or a picture of a screen has no such link. A site that does not answer is a
-warning, not a failure: it says nothing about the links.
+Reads the READMEs of this checkout and, with --all, those on the main branch of the other public repositories. Fails when a link
+names a screen the live gallery does not have, when a picture has no link, and when a page is gone. A site that does not answer is
+a warning, not a failure: it says nothing about the links.
 """
+import http.client
 import pathlib
 import re
 import sys
@@ -16,38 +17,41 @@ HERE = ("README.md", "profile/README.md")
 OTHERS = ("lumilang-engine", "lumilang-tools", "lumilang-interfaces", "lumilang-homeassistant")
 GALLERY = "https://lumilang.ai/gallery/"
 PANEL = "https://lumilang.ai/home-assistant/"
+NOT_A_SCREEN = re.compile(r"/logo-(?:dark|light)\.svg$|/panels-online\.png$")   # the logo, and a page of Home Assistant
+LINK = re.compile(r'<a\b[^>]*?href="([^"]*)"[^>]*>(.*?)</a>|\[(!\[[^\]]*\]\([^)]*\))\]\(([^)]*)\)', re.S)
+PICTURE = re.compile(r'<img\b[^>]*?src="([^"]*)"|!\[[^\]]*\]\(([^)\s]*)')
 
 
 def anchors(page):
     return set(re.findall(r'<section class="room" id="([^"]+)"', page))
 
 
+def pictures(text):
+    return [name for name in (html or markdown for html, markdown in PICTURE.findall(text)) if not NOT_A_SCREEN.search("/" + name)]
+
+
 def problems(name, text, screens):
     found = [f"{name}: the gallery has no screen #{anchor}"
-             for anchor in re.findall(re.escape(GALLERY) + r"#([\w-]+)", text) if anchor not in screens]
-    linked = re.sub(r"<a\b[^>]*>.*?</a>", lambda link: check_link(name, link[0], found), text, flags=re.S)
-    found += [f"{name}: {picture} has no link to try it" for picture in re.findall(r"images/screens/[\w-]+\.webp|images/home-assistant\.png", linked)]
-    return found
-
-
-def check_link(name, link, found):
-    """Take a linked picture out of the text; a screen's file is named after its anchor, with -day or -night for one of its looks."""
-    href = re.search(r'href="([^"]*)"', link)
-    href = href[1] if href else ""
-    for picture in re.findall(r"images/screens/([\w-]+)\.webp", link):
-        if href not in (f"{GALLERY}#{picture}", f"{GALLERY}#{re.sub('-(day|night)$', '', picture)}"):
-            found.append(f"{name}: the picture {picture} opens {href or 'nothing'}")
-    if "images/home-assistant.png" in link and href != PANEL:
-        found.append(f"{name}: the Home Assistant panel opens {href or 'nothing'}")
-    return ""
+             for anchor in re.findall(r"lumilang\.ai/gallery/?#([\w-]+)", text) if anchor not in screens]
+    for href, html, markdown, target in LINK.findall(text):
+        for picture in pictures(html or markdown):
+            screen = re.search(r"images/screens/([\w-]+)\.webp$", picture)
+            # A screen's file is named after its anchor, with -day or -night for one of its looks.
+            allowed = {f"{GALLERY}#{screen[1]}", f"{GALLERY}#{re.sub('-(day|night)$', '', screen[1])}"} if screen else {PANEL}
+            if (href or target) not in allowed:
+                found.append(f"{name}: {picture} opens {href or target}, not {' or '.join(sorted(allowed))}")
+    return found + [f"{name}: {picture} has no link to try it" for picture in pictures(LINK.sub("", text))]
 
 
 def fetch(url):
+    """The page, None when the site does not answer; a page that is gone ends the check."""
     for attempt in range(3):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "gallery-links"}), timeout=20) as answer:
                 return answer.read().decode()
-        except (urllib.error.URLError, TimeoutError) as error:
+        except (OSError, http.client.HTTPException) as error:
+            if isinstance(error, urllib.error.HTTPError) and error.code in (404, 410):
+                sys.exit(f"::error::{url} is gone ({error.code})")
             print(f"::warning::{url}: {error}")
             time.sleep(5 * attempt)
     return None
@@ -55,6 +59,7 @@ def fetch(url):
 
 def main():
     page = fetch(GALLERY)
+    fetch(PANEL)
     if page is None:
         return 0
     screens = anchors(page)

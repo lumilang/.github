@@ -32,6 +32,14 @@ class GalleryLinks(unittest.TestCase):
         self.assertEqual(problems("r", f'<a href="{PANEL}">{image}</a>', SCREENS), [])
         self.assertEqual(len(problems("r", f'<a href="{GALLERY}">{image}</a>', SCREENS)), 1)
 
+    def test_markdown_links_and_other_pictures_count_too(self):
+        self.assertEqual(problems("r", f"[![x](images/screens/house.webp)]({GALLERY}#house)", SCREENS), [])
+        self.assertEqual(len(problems("r", "![x](docs/images/first-screen.png)", SCREENS)), 1)
+        self.assertEqual(len(problems("r", '<img src="images/devices.png">', SCREENS)), 1)
+
+    def test_the_logo_needs_no_link(self):
+        self.assertEqual(problems("r", '<a href="https://lumilang.ai"><img src="images/logo-light.svg"></a> ![x](docs/images/panels-online.png)', SCREENS), [])
+
 
 if __name__ == "__main__":
     unittest.main()
