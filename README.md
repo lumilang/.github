@@ -14,8 +14,11 @@
 <p align="center"><a href="https://lumilang.ai">lumilang.ai</a> · <a href="https://lumilang.ai/docs/">Docs</a> · <a href="https://github.com/lumilang/lumilang-engine">Engine</a> · <a href="https://github.com/lumilang/lumilang-tools">Tools</a> · <a href="https://github.com/lumilang/lumilang-interfaces">Interfaces</a> · <a href="https://github.com/lumilang/lumilang-homeassistant">Home Assistant</a></p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/lumilang/.github/main/profile/images/scenes.png" width="800" alt="Four scenes drawn by LumiLang: an aquarium, a camper van, a kitchen garden and a living room.">
+  <a href="https://lumilang.ai/gallery/#aquarium"><img src="https://raw.githubusercontent.com/lumilang/.github/main/profile/images/screens/aquarium.webp" width="49%" alt="An aquarium with five orange fish at 24.6 degrees, with oxygen and pH beside them"></a>
+  <a href="https://lumilang.ai/gallery/#camper"><img src="https://raw.githubusercontent.com/lumilang/.github/main/profile/images/screens/camper.webp" width="49%" alt="A camper van cut open by a lake, with its battery, its water and its warmth"></a>
 </p>
+
+<p align="center">Tap a picture to try that screen in your browser.</p>
 
 ## What this repository is
 
