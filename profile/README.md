@@ -9,6 +9,8 @@
 
 <p align="center"><strong><a href="https://lumilang.ai">lumilang.ai</a></strong>: touch live screens in your browser and describe one of your own.</p>
 
+<p align="center"><strong><a href="https://lumilang.ai/install/">Install LumiLang on an ESP32 board</a></strong>: plug it into your computer by USB and the site writes the firmware from the browser, nothing to download. Needs Chrome or Edge on a computer.</p>
+
 **One language for touch screens.** You write a screen as one small JSON file, and the LumiLang engine draws it. The engine runs on microcontrollers like the ESP32, on Android and in your browser. A server sends the file and the values in it; a person or an AI writes it. Change the file and the screen changes, without new firmware or a new app.
 
 <p align="center">
@@ -63,7 +65,6 @@ Every picture on this page is a real render of a LumiLang file by the engine, th
 
 - **[lumilang.ai](https://lumilang.ai)**: touch the screens in your browser, read their files, and describe a screen of your own in the [writer](https://lumilang.ai/#describe).
 - **[Your own AI](https://lumilang.ai/#ai)**: add LumiLang as a connector (an MCP server) to your AI app, and it can write, check and draw screens too.
-- **[Install on a panel](https://lumilang.ai/install/)**: flash an ESP32 display board from your browser over USB, in a few minutes.
 - **[Draw a screen on your computer](https://github.com/lumilang/lumilang-engine#quick-start)**: build the engine on Linux and render an example to a picture.
 
 ## Repositories
