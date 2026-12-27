@@ -76,8 +76,10 @@ maintainer approves or on merge" in its summary. It never reports a pass it did 
 reviewed the change pushes its head to a branch of this repository, where the run is trusted, or merges it.
 
 The register check (`.github/workflows/register.yml`) is the exception: on a fork's pull request it holds the public
-part of its rule, says in a notice what it left out, and passes. The merge queue runs the whole rule on the same change
-before it lands, so its caller must run on `merge_group`.
+part of its rule, says in a notice what it left out, and passes. The merge queue runs the whole rule on the same change,
+so its caller must run on `merge_group`, and `register / register` must be a required check there: until it is, a red run
+in the queue does not stop the merge. Whoever queues a fork's change reads what it changes in `.github`, `.gitmodules`
+and the submodule pins first, because the queue runs them as trusted code.
 
 ## How the repositories fit together
 

@@ -13,8 +13,8 @@
 #
 # Call it on push, pull_request and merge_group. A fork's or Dependabot's pull request gets no secret, so its run holds
 # the public part only (links, tailnet hosts, business wording, the ids of public registers) and says so; the merge
-# queue then holds the whole rule before the change lands. Every other run without the token fails, unless the caller
-# has none and says so with `private-register: ""`.
+# queue then runs the whole rule. It stops the merge only where `register / register` is a required check. Every other
+# run without the token fails, unless the caller has none and says so with `private-register: ""`.
 name: register
 
 on:
@@ -66,7 +66,7 @@ jobs:
       - uses: lumilang/.github/actions/submodules@5a7011e8d0c29d446c98316bd930885569cbb8fb # v1.1.0
         timeout-minutes: 3
         with:
-          token: ${{ secrets.LUMILANG_READ_TOKEN || secrets.read-token || github.token }}
+          token: ${{ github.token }}  # lumilang-interfaces is public; the read token stays out of a URL the change can edit
           paths: ${{ inputs.interfaces }}
           recursive: 'false'
       - name: The private register the leak check reads
@@ -74,8 +74,14 @@ jobs:
         timeout-minutes: 3
         env:
           PRIVATE: ${{ inputs.private-register }}
+          INTERFACES: ${{ inputs.interfaces }}
           LUMILANG_READ_TOKEN: ${{ secrets.LUMILANG_READ_TOKEN || secrets.read-token }}
         run: |
+          # In the queue a fork's change chooses the tool by its pin, so only a reviewed one meets the private register.
+          if [ "$GITHUB_EVENT_NAME" = merge_group ]; then
+            git -C "$INTERFACES" fetch -q https://github.com/lumilang/lumilang-interfaces.git main
+            git -C "$INTERFACES" merge-base --is-ancestor HEAD FETCH_HEAD || { echo "::error::the lumilang-interfaces pin is not a commit of its main"; exit 1; }
+          fi
           [ -n "$LUMILANG_READ_TOKEN" ] || { echo "::error::no token that reads the private register: the check cannot hold the whole rule"; exit 1; }
           rm -rf "$RUNNER_TEMP/private"
           git -c credential.helper='!f() { echo username=x-access-token; echo "password=$LUMILANG_READ_TOKEN"; }; f' \
@@ -100,8 +106,11 @@ jobs:
         env: {BASE: "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}"}
         run: |
           span=
-          if [ -n "$BASE" ] && [ "$BASE" != 0000000000000000000000000000000000000000 ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then span="--history $BASE..HEAD"; fi
+          if [ -z "$BASE" ] || [ "$BASE" = 0000000000000000000000000000000000000000 ]; then
+            echo "::notice::This event has no base commit: the files are checked, no commit is."
+          elif git cat-file -e "$BASE^{commit}" 2>/dev/null; then span="--history $BASE..HEAD"
+          else echo "::error::the base commit is not here, so the commits cannot be checked"; exit 1; fi
           private=()
           if [ "$WHOLE" = true ]; then private=(--private "$RUNNER_TEMP/private")
-          else echo "::notice::Without the private register: links, tailnet hosts and wording are held here, private terms and ids are not."; fi
+          else echo "::notice::Without the private register: links, tailnet hosts and wording are held here, private ids, titles, sentences and terms are not."; fi
           python3 "$TOOLS/leakcheck.py" check "${private[@]}" --root . $span
