@@ -32,7 +32,7 @@ runs:
         args=(--init --force)   # --force: a reused runner can hold a pin whose work tree was emptied
         [ "$RECURSIVE" = true ] && args+=(--recursive)
         [ -n "$DEPTH" ] && args+=(--depth "$DEPTH")
-        # The cleared extraheader keeps actions/checkout's GITHUB_TOKEN header off the submodules' fetch.
-        git -c credential.helper='!f() { echo username=x-access-token; echo "password=$TOKEN"; }; f' \
+        # The token goes to github.com only, whatever URL .gitmodules names. The cleared extraheader keeps actions/checkout's GITHUB_TOKEN header off the submodules' fetch.
+        git -c credential.https://github.com.helper='!f() { echo username=x-access-token; echo "password=$TOKEN"; }; f' \
           -c http.https://github.com/.extraheader= submodule update "${args[@]}" -- $PATHS
         git submodule status

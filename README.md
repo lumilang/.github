@@ -75,6 +75,12 @@ the same with its token): with the secret empty, the job fails with "needs a sec
 maintainer approves or on merge" in its summary. It never reports a pass it did not earn. A maintainer who has
 reviewed the change pushes its head to a branch of this repository, where the run is trusted, or merges it.
 
+The register check (`.github/workflows/register.yml`) is the exception: on a fork's pull request it holds the public
+part of its rule, says in a notice what it left out, and passes. The merge queue runs the whole rule on the same change,
+so its caller must run on `merge_group`, and `register / register` must be a required check there: until it is, a red run
+in the queue does not stop the merge. Whoever queues a fork's change reads what it changes in `.github`, `.gitmodules`
+and the submodule pins first, and that no pin goes back, because the queue runs them as trusted code.
+
 ## How the repositories fit together
 
 A document says what a screen shows. The tools check it, the engine draws it, and a server such as the Home
