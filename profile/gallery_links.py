@@ -14,7 +14,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 HERE = ("README.md", "profile/README.md")
-OTHERS = ("lumilang-engine", "lumilang-tools", "lumilang-interfaces", "lumilang-homeassistant")
+OTHERS = ("lumilang-engine", "lumilang-tools", "lumilang-interfaces", "lumilang-firmware", "lumilang-homeassistant")
 GALLERY = "https://lumilang.ai/gallery/"
 PANEL = "https://lumilang.ai/home-assistant/"
 NOT_A_SCREEN = re.compile(r"/logo-(?:dark|light)\.svg$|/panels-online\.png$")   # the logo, and a page of Home Assistant
