@@ -69,26 +69,19 @@ jobs:
           token: ${{ github.token }}  # lumilang-interfaces is public; the read token stays out of a URL the change can edit
           paths: ${{ inputs.interfaces }}
           recursive: 'false'
-      - name: The private register the leak check reads
-        if: env.WHOLE == 'true'
+      # In the queue a fork's change chooses the tool by its pin: only a reviewed one may meet the private register.
+      - name: The lumilang-interfaces pin is a commit of its main
+        if: env.WHOLE == 'true' && github.event_name == 'merge_group'
         timeout-minutes: 3
-        env:
-          PRIVATE: ${{ inputs.private-register }}
-          INTERFACES: ${{ inputs.interfaces }}
-          LUMILANG_READ_TOKEN: ${{ secrets.LUMILANG_READ_TOKEN || secrets.read-token }}
+        env: {INTERFACES: "${{ inputs.interfaces }}"}
         run: |
-          # In the queue a fork's change chooses the tool by its pin, so only a reviewed one meets the private register.
-          if [ "$GITHUB_EVENT_NAME" = merge_group ]; then
-            git -C "$INTERFACES" fetch -q https://github.com/lumilang/lumilang-interfaces.git main
-            git -C "$INTERFACES" merge-base --is-ancestor HEAD FETCH_HEAD || { echo "::error::the lumilang-interfaces pin is not a commit of its main"; exit 1; }
-          fi
-          [ -n "$LUMILANG_READ_TOKEN" ] || { echo "::error::no token that reads the private register: the check cannot hold the whole rule"; exit 1; }
-          rm -rf "$RUNNER_TEMP/private"
-          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$LUMILANG_READ_TOKEN"; }; f' \
-            clone -q --depth 1 "https://github.com/$PRIVATE.git" "$RUNNER_TEMP/private"
+          git -C "$INTERFACES" fetch -q https://github.com/lumilang/lumilang-interfaces.git main
+          git -C "$INTERFACES" merge-base --is-ancestor HEAD FETCH_HEAD || { echo "::error::the lumilang-interfaces pin is not a commit of its main"; exit 1; }
       - name: PyYAML, which every register tool reads with
         timeout-minutes: 5
-        run: python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet --disable-pip-version-check --user pyyaml
+        run: |
+          cd "$RUNNER_TEMP"  # python3 -c and -m import from the current directory, which must not be the change's
+          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet --disable-pip-version-check --user pyyaml
       - name: Every marker names an own or shared id, and every requirement this repository keeps is traced
         if: inputs.trace
         timeout-minutes: 3
@@ -101,6 +94,18 @@ jobs:
           LUMILANG_READ_TOKEN: ${{ secrets.LUMILANG_READ_TOKEN || secrets.read-token }}
           GH_TOKEN: ${{ github.token }}  # reads the public registers where the other token is empty
         run: python3 "$TOOLS/reqidcheck.py" check
+      # Last before the leak check, which repeats nothing it reads: no other step may find the private register on the disk.
+      - name: The private register the leak check reads
+        if: env.WHOLE == 'true'
+        timeout-minutes: 3
+        env:
+          PRIVATE: ${{ inputs.private-register }}
+          LUMILANG_READ_TOKEN: ${{ secrets.LUMILANG_READ_TOKEN || secrets.read-token }}
+        run: |
+          [ -n "$LUMILANG_READ_TOKEN" ] || { echo "::error::no token that reads the private register: the check cannot hold the whole rule"; exit 1; }
+          rm -rf "$RUNNER_TEMP/private"
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$LUMILANG_READ_TOKEN"; }; f' \
+            clone -q --depth 1 "https://github.com/$PRIVATE.git" "$RUNNER_TEMP/private"
       - name: Nothing private is in the register, a marker, or a commit this change adds
         timeout-minutes: 3
         env: {BASE: "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}"}

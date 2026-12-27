@@ -79,7 +79,7 @@ The register check (`.github/workflows/register.yml`) is the exception: on a for
 part of its rule, says in a notice what it left out, and passes. The merge queue runs the whole rule on the same change,
 so its caller must run on `merge_group`, and `register / register` must be a required check there: until it is, a red run
 in the queue does not stop the merge. Whoever queues a fork's change reads what it changes in `.github`, `.gitmodules`
-and the submodule pins first, because the queue runs them as trusted code.
+and the submodule pins first, and that no pin goes back, because the queue runs them as trusted code.
 
 ## How the repositories fit together
 
