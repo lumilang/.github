@@ -28,7 +28,7 @@
 
 - **Draws rich, live screens on small boards.** Scenes, dials, charts and controls, laid out in millimetres, so one file fits a round, square or wide panel.
 - **Answers a finger.** Taps, drags and turns change the screen at once and tell the server what happened.
-- **Works with Home Assistant.** Add a panel, drag your devices onto it, and touch it: the light goes off. The integration is an early preview.
+- **Works with Home Assistant.** Add a panel, drag your devices onto it, and touch it: the light goes off. The integration is [ready to download](https://github.com/lumilang/lumilang-homeassistant#install).
 - **Follows light and dark.** The same file draws by day and by night, in colour or on a black-and-white e-paper.
 - **Lets an AI write the screen.** Describe what you want to see, and the AI writes the file, checks it and looks at the drawn result.
 
@@ -83,5 +83,6 @@ server such as Home Assistant sends it there together with the values it shows.
 | [.github](https://github.com/lumilang/.github) | Shared workflows, the contributor agreement, the organisation page. |
 | LumiLang for Android | Screens, live wallpaper and home-screen widgets on Android. Not public yet. |
 
-LumiLang is an early preview: the language and the engine may still change. The code is licensed under AGPL-3.0.
+LumiLang is growing fast, and your feedback shapes it: open an issue in any of these repositories. The language and the
+engine may still change between versions. The code is licensed under AGPL-3.0.
 Contributions are welcome: see [CONTRIBUTING.md](https://github.com/lumilang/.github/blob/main/CONTRIBUTING.md).
